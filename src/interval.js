@@ -12,9 +12,15 @@ const INVALID = "Invalid Interval";
 // checks if the start is equal to or before the end
 function validateStartEnd(start, end) {
   if (!start || !start.isValid) {
-    return Interval.invalid("missing or invalid start");
+    return Interval.invalid(
+      "missing or invalid start",
+      start?.invalidExplanation || start?.invalidReason
+    );
   } else if (!end || !end.isValid) {
-    return Interval.invalid("missing or invalid end");
+    return Interval.invalid(
+      "missing or invalid end",
+      end?.invalidExplanation || end?.invalidReason
+    );
   } else if (end < start) {
     return Interval.invalid(
       "end before start",
