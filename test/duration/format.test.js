@@ -429,6 +429,25 @@ test("Duration#toHuman accepts a listStyle", () => {
   );
 });
 
+test("Duration#toHuman can join units without a conjunction", () => {
+  const duration = Duration.fromObject({ hours: 1, minutes: 30 }, { locale: "de-DE" });
+  const units = ["1 Stunde", "30 Minuten"];
+
+  expect(duration.toHuman({ listType: "unit" })).toEqual(
+    new Intl.ListFormat("de-DE", { type: "unit", style: "narrow" }).format(units)
+  );
+  expect(duration.toHuman()).toEqual(
+    new Intl.ListFormat("de-DE", { type: "conjunction", style: "narrow" }).format(units)
+  );
+});
+
+test("Duration#toHuman combines listType with listStyle", () => {
+  const duration = Duration.fromObject({ hours: 1, minutes: 30 }, { locale: "en-US" });
+  expect(duration.toHuman({ listType: "disjunction", listStyle: "long" })).toEqual(
+    "1 hour or 30 minutes"
+  );
+});
+
 test("Duration#toHuman accepts number format opts", () => {
   expect(dur().toHuman({ unitDisplay: "short" })).toEqual(
     "1 yr, 2 mths, 1 wk, 3 days, 4 hr, 5 min, 6 sec, 7 ms"
