@@ -804,6 +804,23 @@ test("DateTime.fromFormat() parses localized macro tokens", () => {
   }
 });
 
+test.each(["DD", "DDD", "DDDD"])(
+  "DateTime.fromFormat() round-trips Japanese %s dates",
+  (format) => {
+    const opts = { locale: "ja-JP", zone: "UTC" };
+    for (const month of [6, 12]) {
+      const date = DateTime.fromObject({ year: 2024, month, day: 6 }, opts);
+      const text = date.toFormat(format);
+      expect(DateTime.fromFormat(text, format, opts).toISODate()).toBe(date.toISODate());
+    }
+  }
+);
+
+test("DateTime.fromFormat() rejects a repeated Japanese month suffix in DDD", () => {
+  const opts = { locale: "ja-JP", zone: "UTC" };
+  expect(DateTime.fromFormat("2024年6月月6日", "DDD", opts).isValid).toBe(false);
+});
+
 test("DateTime.fromFormat() allows non-breaking white-space to be substituted inside macro-tokens", () => {
   expect(DateTime.fromFormat("5:54 PM", "t", { locale: "en-US" }).isValid).toBe(true);
   expect(DateTime.fromFormat("5:54 PM", "t", { locale: "en-US" }).isValid).toBe(true);

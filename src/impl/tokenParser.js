@@ -253,7 +253,12 @@ function tokenForPart(part, formatOpts, resolvedOpts) {
     };
   }
 
-  const style = formatOpts[type];
+  // Intl can render a requested month name as a number followed by a literal
+  // suffix (e.g. 月 in Japanese). The literal already has its own token.
+  const style =
+    type === "month" && (formatOpts.month === "short" || formatOpts.month === "long")
+      ? resolvedOpts.month ?? formatOpts.month
+      : formatOpts[type];
 
   // The user might have explicitly specified hour12 or hourCycle
   // if so, respect their decision
